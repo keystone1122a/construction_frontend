@@ -118,8 +118,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </DropdownMenu>
         </div>
       </header>
-      {/* Working inside a company: small neutral bar with the company and Exit (every page). */}
-      <ActAsBanner />
       <div className="relative flex min-h-0 flex-1">
         {/* Same rail + flyout as the company dashboard; the menu button slides it out. */}
         <NavBackdrop />
@@ -132,6 +130,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <div className="w-full space-y-6 px-4 py-5 sm:px-6 sm:py-6">{children}</div>
           </main>
           <div className="contents print:hidden">
+            {/* Working inside a company: small neutral bar with the company and Exit, just above the footer (every page). */}
+            <ActAsBanner />
             <AdminFooter />
           </div>
         </div>

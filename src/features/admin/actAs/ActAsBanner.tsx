@@ -32,7 +32,7 @@ export function ActAsBanner() {
       role="status"
       aria-live="polite"
       data-testid="act-as-banner"
-      className="relative z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b bg-muted px-3 py-1.5 text-sm sm:px-4"
+      className="relative z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t bg-muted px-3 py-1.5 text-sm sm:px-4"
     >
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
         <Building2 className="size-4 shrink-0 text-muted-foreground" aria-hidden />

@@ -28,6 +28,7 @@ import { loginUrl } from "@/lib/session";
 import { useAppSelector } from "@/store/hooks";
 import { NavBackdrop, railWrapperClass, useNavToggle } from "./navDrawer";
 import { AdminRail } from "./AdminRail";
+import { AdminFooter } from "./StickyFooter";
 import { SearchTrigger } from "./TopBar";
 
 /** Platform console shell: neutral branding, the same rail + flyout as the company app, its own auth (admin cookies). */
@@ -117,17 +118,23 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </DropdownMenu>
         </div>
       </header>
-      {/* Working inside a company: small neutral bar with the company and Exit (every page). */}
-      <ActAsBanner />
       <div className="relative flex min-h-0 flex-1">
         {/* Same rail + flyout as the company dashboard; the menu button slides it out. */}
         <NavBackdrop />
         <div className={railWrapperClass(collapsed, mobileOpen)} aria-hidden={(collapsed && !mobileOpen) || undefined} inert={collapsed && !mobileOpen}>
           <AdminRail collapsed={collapsed && !mobileOpen} mobileOpen={mobileOpen} />
         </div>
-        <main className="min-w-0 flex-1 overflow-y-auto">
-          <div className="w-full space-y-6 px-4 py-5 sm:px-6 sm:py-6">{children}</div>
-        </main>
+        {/* Page + footer share the column right of the rail, as in the company app. */}
+        <div className="flex min-w-0 flex-1 flex-col print:block">
+          <main className="min-h-0 min-w-0 flex-1 overflow-y-auto print:overflow-visible">
+            <div className="w-full space-y-6 px-4 py-5 sm:px-6 sm:py-6">{children}</div>
+          </main>
+          <div className="contents print:hidden">
+            {/* Working inside a company: small neutral bar with the company and Exit, just above the footer (every page). */}
+            <ActAsBanner />
+            <AdminFooter />
+          </div>
+        </div>
       </div>
       <CommandSearch mode="admin" />
     </div>

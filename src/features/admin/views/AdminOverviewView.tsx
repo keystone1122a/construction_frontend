@@ -12,7 +12,7 @@ import { StatusBadge } from "@/components/common/StatusBadge";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { formatDateTime, formatRelative } from "@/lib/dates";
 import { formatPKRShort } from "@/lib/money";
-import { PlanDistribution, RevenueChart } from "../components/Charts";
+import { PlanDistribution, PlanDonut, RevenueChart } from "../components/Charts";
 
 function HealthList() {
   const { data, error } = useGetAdminHealthQuery(undefined, { pollingInterval: 60_000 });
@@ -94,7 +94,16 @@ export function AdminOverviewView() {
                 {o.revenueByMonth.length ? <RevenueChart data={o.revenueByMonth} /> : <EmptyState compact icon={Clock} title="No approved payments yet" />}
               </SectionCard>
               <SectionCard title="Companies per plan">
-                {o.planDistribution.length ? <PlanDistribution data={o.planDistribution} /> : <EmptyState compact title="No subscriptions yet" />}
+                {o.planDistribution.length ? (
+                  <div className="space-y-6">
+                    <PlanDistribution data={o.planDistribution} />
+                    <div className="border-t pt-6">
+                      <PlanDonut data={o.planDistribution} />
+                    </div>
+                  </div>
+                ) : (
+                  <EmptyState compact title="No subscriptions yet" />
+                )}
               </SectionCard>
             </div>
             <div className="grid gap-4 xl:grid-cols-[1fr_2fr]">

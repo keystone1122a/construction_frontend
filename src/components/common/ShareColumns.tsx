@@ -43,7 +43,7 @@ export function ShareColumns({
     // Side-by-side only when the card itself is wide enough (container query, not the viewport).
     <div className={cn("@container", className)}>
       <div className="flex flex-col gap-5 @lg:flex-row @lg:items-stretch">
-        <div className="flex h-44 min-w-0 flex-1 items-end gap-1.5" aria-hidden>
+        <div className="flex h-44 min-w-0 flex-none items-end gap-1.5 @lg:flex-1" aria-hidden>
           {shown.map((item) => {
             const share = pct(item.value, total);
             return (

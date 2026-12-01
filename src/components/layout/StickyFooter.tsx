@@ -92,3 +92,16 @@ export function StickyFooter() {
     </footer>
   );
 }
+
+/** The platform console's footer: same bar, with the console's name and the web version. */
+export function AdminFooter() {
+  const t = useT();
+  return (
+    <footer className="relative z-10 flex h-14 items-center justify-between gap-3 bg-transparent px-4 text-xs text-muted-foreground shadow-(--shadow-footer)">
+      <span>{t("shell.platformConsole")}</span>
+      <span title={COMMIT} data-testid="admin-version">
+        {t("shell.version", { version: VERSION })}
+      </span>
+    </footer>
+  );
+}

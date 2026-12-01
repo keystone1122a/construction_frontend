@@ -1,7 +1,8 @@
 "use client";
 
 import { formatInTimeZone } from "date-fns-tz";
-import { Bar, BarChart, CartesianGrid, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { ChartLegend } from "@/components/common/ChartCard";
 import { ShareColumns } from "@/components/common/ShareColumns";
 import { formatMonth, TIME_ZONE } from "@/lib/dates";
 import { formatPKR, formatPKRShort, toPaisaBigInt } from "@/lib/money";
@@ -123,13 +124,90 @@ export function RevenueChart({ data }: { data: Array<{ month: string; amountPais
   );
 }
 
+const companies = (n: number) => `${n} compan${n === 1 ? "y" : "ies"}`;
+
 /** Companies per plan as share columns (biggest first) with a legend of counts and shares. */
 export function PlanDistribution({ data }: { data: Array<{ planCode: string; count: number }> }) {
   return (
     <ShareColumns
       ariaLabel="Companies per plan"
-      items={data.map((d) => ({ key: d.planCode, label: d.planCode, value: d.count, display: `${d.count} compan${d.count === 1 ? "y" : "ies"}` }))}
+      items={data.map((d) => ({ key: d.planCode, label: d.planCode, value: d.count, display: companies(d.count) }))}
       empty="No subscriptions yet"
     />
+  );
+}
+
+/**
+ * Each plan keeps its own colour (never its rank), so a plan that drops to zero does not repaint
+ * the others. Checked with the dataviz validator in light and dark; the light amber is below 3:1
+ * on the card, which is why the legend always writes every count and share.
+ */
+const PLAN_COLORS: Record<string, string> = {
+  TRIAL: "var(--chart-1)",
+  STARTER: "var(--chart-2)",
+  // The orange-red reads like an alarm, so the biggest plan gets the blue.
+  ENTERPRISE: "var(--chart-3)",
+  PROFESSIONAL: "var(--chart-4)",
+};
+const EXTRA_COLORS = ["var(--chart-5)", "var(--chart-6)"] as const;
+
+type PlanSlice = { key: string; label: string; count: number; share: number; color: string };
+
+function PlanTooltip({ active, payload }: { active?: boolean; payload?: Array<{ payload: PlanSlice }> }) {
+  const slice = active ? payload?.[0]?.payload : undefined;
+  if (!slice) return null;
+  return (
+    <div className="rounded-xl border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-flyout">
+      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <span className="size-2.5 rounded-full" style={{ background: slice.color }} aria-hidden />
+        {slice.label}
+      </p>
+      <p className="font-semibold tabular">{companies(slice.count)}</p>
+      <p className="text-xs text-muted-foreground tabular">{slice.share}% of all</p>
+    </div>
+  );
+}
+
+/** Companies per plan as a donut: 2px card-coloured gaps, the total in the middle, a legend with counts and shares. */
+export function PlanDonut({ data }: { data: Array<{ planCode: string; count: number }> }) {
+  const total = data.reduce((sum, d) => sum + Math.max(0, d.count), 0);
+  if (total <= 0) return null;
+  const extra = data.filter((d) => !PLAN_COLORS[d.planCode]).map((d) => d.planCode).sort();
+  const slices: PlanSlice[] = data
+    .filter((d) => d.count > 0)
+    .map((d) => ({
+      key: d.planCode,
+      label: d.planCode,
+      count: d.count,
+      share: Math.round((d.count / total) * 100),
+      color: PLAN_COLORS[d.planCode] ?? EXTRA_COLORS[extra.indexOf(d.planCode) % EXTRA_COLORS.length]!,
+    }));
+  return (
+    <div className="@container">
+      <div className="flex flex-col items-center gap-6 @md:flex-row">
+        <div
+          className="relative size-44 shrink-0"
+          role="img"
+          aria-label={`Companies per plan: ${slices.map((s) => `${s.label} ${companies(s.count)}, ${s.share}%`).join("; ")}`}
+        >
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie data={slices} dataKey="count" nameKey="label" innerRadius="64%" outerRadius="100%" cornerRadius={4} paddingAngle={1} stroke="var(--card)" strokeWidth={2} isAnimationActive={false}>
+                {slices.map((s) => (
+                  <Cell key={s.key} fill={s.color} />
+                ))}
+              </Pie>
+              {/* Above the total in the middle, and free to leave the small donut box. */}
+              <Tooltip content={<PlanTooltip />} wrapperStyle={{ zIndex: 20 }} allowEscapeViewBox={{ x: true, y: true }} />
+            </PieChart>
+          </ResponsiveContainer>
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+            <span className="text-2xl font-semibold tabular">{total}</span>
+            <span className="text-xs text-muted-foreground">{total === 1 ? "company" : "companies"}</span>
+          </div>
+        </div>
+        <ChartLegend rows items={slices.map((s) => ({ label: s.label, color: s.color, value: `${companies(s.count)} · ${s.share}%` }))} />
+      </div>
+    </div>
   );
 }
